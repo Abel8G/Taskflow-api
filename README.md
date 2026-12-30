@@ -1,15 +1,15 @@
-
 # TaskFlow API
 
-A simple backend API built with raw Node.js HTTP as part of my backend development learning journey.
+A simple backend API and command-line task manager built with raw Node.js as part of my backend development learning journey.
 
-The purpose of this project is to understand the fundamentals of HTTP communication, server creation, request handling, routing, and JSON responses without using Express.
+The project is developed in stages, beginning with HTTP fundamentals and gradually introducing Node.js modules, asynchronous file operations, and practical application development.
 
 ## Technologies Used
 
 - Node.js
 - JavaScript (ES Modules)
 - Built-in Node.js HTTP module
+- Node.js File System (`fs/promises`)
 - Git and GitHub
 - Postman
 
@@ -49,13 +49,15 @@ Install dependencies:
 npm install
 ```
 
-This project uses Node.js built-in functionality and does not require external backend frameworks.
+This project primarily uses built-in Node.js functionality and does not require external backend frameworks.
+
+# Week 1: Node.js HTTP Fundamentals
+
+The first stage focuses on understanding HTTP communication and creating a server without using Express.
 
 ## Running the Server
 
 ### Development Mode
-
-Start the development server:
 
 ```bash
 npm run dev
@@ -64,8 +66,6 @@ npm run dev
 The development script uses Node.js watch mode to automatically restart the server when the source file changes.
 
 ### Normal Mode
-
-Start the server:
 
 ```bash
 npm start
@@ -148,7 +148,7 @@ Status: `404 Not Found`
 
 ## Fetching External API Data
 
-This project also includes a script that demonstrates how to make HTTP requests using the built-in Node.js Fetch API.
+This project also includes a script demonstrating how to make HTTP requests using the built-in Node.js Fetch API.
 
 The script fetches TODO data from JSONPlaceholder.
 
@@ -170,13 +170,188 @@ The script demonstrates:
 - Parsing JSON using `response.json()`.
 - Printing returned data.
 
-## Project Structure
+# Week 2: TaskFlow CLI
+
+The second stage introduces a command-line task manager that stores tasks locally in a JSON file.
+
+It demonstrates how to build a practical Node.js application using ES modules, asynchronous file operations, and reusable utility functions.
+
+## Running the CLI
+
+All CLI commands use the following format:
+
+```bash
+npm run cli -- <command>
+```
+
+The `--` separates npm arguments from arguments passed to the CLI application.
+
+## Available Commands
+
+### 1. Add a Task
+
+Create a new task:
+
+```bash
+npm run cli -- add "Write project documentation"
+```
+
+New tasks are created with:
+
+- Status: `todo`
+- Priority: `medium`
+- Automatically generated unique ID.
+- Automatically generated creation date.
+
+### 2. List Tasks
+
+Display all saved tasks:
+
+```bash
+npm run cli -- list
+```
+
+Filter tasks by status:
+
+```bash
+npm run cli -- list --status todo
+```
+
+Available statuses:
+
+- `todo`
+- `in-progress`
+- `done`
+
+The list command also displays a summary of tasks grouped by status.
+
+### 3. Complete a Task
+
+Mark a task as completed using its ID:
+
+```bash
+npm run cli -- done <task-id>
+```
+
+Example:
+
+```bash
+npm run cli -- done 12345
+```
+
+### 4. Delete a Task
+
+Delete a task using its ID:
+
+```bash
+npm run cli -- delete <task-id>
+```
+
+### 5. Display Help
+
+Display available commands and usage instructions:
+
+```bash
+npm run cli -- help
+```
+
+## Task Structure
+
+Each task follows this structure:
+
+```json
+{
+    "id": "generated-unique-id",
+    "title": "Write project documentation",
+    "status": "todo",
+    "priority": "medium",
+    "createdAt": "2026-12-30T10:00:00.000Z"
+}
+```
+
+### Task Statuses
+
+| Status | Description |
+|---|---|
+| `todo` | Task has not been started. |
+| `in-progress` | Task is currently being worked on. |
+| `done` | Task has been completed. |
+
+### Task Priorities
+
+| Priority | Description |
+|---|---|
+| `low` | Low-priority task. |
+| `medium` | Normal-priority task. |
+| `high` | High-priority task. |
+
+New tasks currently receive the default `medium` priority.
+
+## Data Storage
+
+Tasks are stored locally in:
+
+```text
+data/tasks.json
+```
+
+The application uses Node.js `fs/promises` to perform asynchronous file operations.
+
+The JSON utility module provides:
+
+- `readJson(path, fallback)` – reads and parses JSON data, returning a fallback when the file does not exist.
+- `writeJson(path, data)` – writes JSON data using a temporary file followed by a rename operation.
+
+The temporary-file approach helps prevent partially written task files from replacing the existing data.
+
+Task data is local to the development environment and is intentionally excluded from Git.
+
+## Error Handling
+
+The CLI provides readable error messages for invalid operations.
+
+Examples of invalid commands:
+
+```bash
+npm run cli -- add ""
+npm run cli -- done invalid-id
+npm run cli -- delete invalid-id
+npm run cli -- list --status invalid
+npm run cli -- unknown
+```
+
+Invalid operations return an error message and a non-zero process exit code.
+
+## Reusable Utility Functions
+
+The project also includes reusable task helper functions:
+
+| Function | Purpose |
+|---|---|
+| `filterByStatus()` | Filters tasks by status. |
+| `sortByDate()` | Sorts tasks by creation date. |
+| `countByStatus()` | Counts tasks grouped by status. |
+| `paginate()` | Divides task lists into pages. |
+
+These functions are kept separate from the CLI application to encourage modular and reusable code.
+
+# Project Structure
 
 ```text
 taskflow-api/
 │
+├── cli/
+│   ├── index.js
+│   └── taskStore.js
+│
+├── data/
+│   └── tasks.json          # Generated locally, ignored by Git
+│
 ├── src/
-│   └── server.js
+│   ├── server.js
+│   └── utils/
+│       ├── jsonUtils.js
+│       └── taskHelpers.js
 │
 ├── week1/
 │   └── labs/
@@ -189,7 +364,7 @@ taskflow-api/
 └── README.md
 ```
 
-## Environment Configuration
+# Environment Configuration
 
 | Tool | Version |
 |---|---|
@@ -197,8 +372,9 @@ taskflow-api/
 | npm | Version bundled with Node.js |
 | JavaScript | ES Modules |
 | HTTP Server | Node.js built-in HTTP module |
+| File Storage | Local JSON file |
 
-## Learning Objectives
+# Learning Objectives
 
 This project focuses on understanding:
 
@@ -209,21 +385,25 @@ This project focuses on understanding:
 5. Sending JSON responses.
 6. Understanding HTTP status codes.
 7. Making HTTP requests using Fetch.
-8. Testing API endpoints with Postman.
+8. Working with ES modules and imports/exports.
+9. Using asynchronous file operations with `fs/promises`.
+10. Reading and writing JSON data.
+11. Building command-line applications.
+12. Organizing code into reusable modules.
+13. Handling errors in asynchronous applications.
+14. Practicing Git branching and project version control.
 
-## Scope
+# Scope
 
-The first week focuses only on establishing the Node.js server foundation.
+The project is developed incrementally as part of a backend development learning journey.
 
-The project intentionally does not include:
+Week 1 focuses on establishing the Node.js server foundation.
 
-- Express.js
-- MongoDB
-- Authentication
-- CRUD operations
-- Database integration
+Week 2 introduces a local command-line task manager and asynchronous JSON file storage.
 
-These features will be introduced in later stages of the learning journey.
+The CLI is a separate application component and does not expose task-management commands as HTTP endpoints.
+
+Future stages may introduce additional backend concepts and functionality.
 
 ## Author
 
