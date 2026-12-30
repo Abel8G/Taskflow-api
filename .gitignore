@@ -1,4 +1,3 @@
-
 # Dependencies
 node_modules/
 
@@ -17,3 +16,7 @@ Thumbs.db
 
 # IDE settings
 .vscode/
+
+# Generated task data
+data/tasks.json
+data/tasks.*.tmp
